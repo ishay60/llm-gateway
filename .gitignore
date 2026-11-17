@@ -70,3 +70,6 @@ secrets/
 *.pem
 *.key
 *.crt
+
+# load test output
+tests/load/results/
