@@ -103,6 +103,20 @@ func TestUnknownOrMissingKeyIs401(t *testing.T) {
 	}
 }
 
+func TestGetLimitsWithRateLimitingDisabled(t *testing.T) {
+	cfg := testConfig()
+	cfg.RateLimit.Enabled = false
+	srv := newTestServer(t, cfg)
+
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("GET", "/gateway/v1/limits", nil)
+	req.Header.Set("Authorization", "Bearer test-api-key")
+	srv.GetRouter().ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.JSONEq(t, `{"enabled":false,"user_id":"test-client"}`, w.Body.String())
+}
+
 func TestListModels(t *testing.T) {
 	srv := setupTestServer(t)
 
@@ -193,7 +207,17 @@ func TestListProviders(t *testing.T) {
 }
 
 func setupTestServer(t *testing.T) *server.Server {
-	cfg := &config.Config{
+	return newTestServer(t, testConfig())
+}
+
+func newTestServer(t *testing.T, cfg *config.Config) *server.Server {
+	srv, err := server.New(cfg, nil)
+	require.NoError(t, err)
+	return srv
+}
+
+func testConfig() *config.Config {
+	return &config.Config{
 		Server: config.ServerConfig{
 			Port:            8080,
 			ReadTimeout:     30 * time.Second,
@@ -240,9 +264,4 @@ func setupTestServer(t *testing.T) *server.Server {
 			{KeySHA256: auth.HashKey("test-api-key"), Client: auth.Client{ID: "test-client"}},
 		},
 	}
-
-	srv, err := server.New(cfg, nil)
-	require.NoError(t, err)
-
-	return srv
 }

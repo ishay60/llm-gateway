@@ -304,9 +304,15 @@ func (s *Server) handleProviderHealth(c *gin.Context) {
 func (s *Server) handleGetLimits(c *gin.Context) {
 	userIDStr := clientID(c)
 
+	if s.rateLimiter == nil {
+		c.JSON(http.StatusOK, gin.H{"enabled": false, "user_id": userIDStr})
+		return
+	}
+
 	stats := s.rateLimiter.GetStats(userIDStr)
 
 	c.JSON(http.StatusOK, gin.H{
+		"enabled":             true,
 		"user_id":             userIDStr,
 		"requests_remaining":  stats.RequestsRemaining,
 		"tokens_remaining":    stats.TokensRemaining,
