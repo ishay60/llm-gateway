@@ -4,32 +4,19 @@ A production-grade LLM API gateway that provides caching, rate limiting, fallbac
 
 ## Features
 
-### Phase 1: Foundation
-- **Unified API** - Single API supporting OpenAI, Anthropic, and Cohere
-- **Request/Response Normalization** - Consistent format across all providers
-- **Streaming Support** - Full SSE streaming for all providers
-- **API Key Management** - Per-user API key authentication
-- **Request Logging** - Comprehensive request/response logging
+### Implemented
 
-### Phase 2: Reliability
-- **Automatic Fallbacks** - If OpenAI fails, automatically try Anthropic
-- **Retry with Exponential Backoff** - Smart retry logic with configurable backoff
-- **Circuit Breaker Pattern** - Prevent cascade failures
-- **Request Timeout Handling** - Configurable timeouts per provider
-- **Load Balancing** - Distribute requests across API keys
+- **Unified API** - OpenAI-compatible endpoints in front of OpenAI, Anthropic and Cohere, with request/response normalization and SSE streaming
+- **Reliability** - Fallback routing between providers, retries with exponential backoff, circuit breaker, per-provider timeouts
+- **Cost control** - Token counting with tiktoken, cost tracking, rate limiting, budget limits with an at-risk threshold
+- **Caching** - Response cache in Redis
+- **Operations** - Prometheus metrics, a Grafana dashboard, health endpoints, usage analytics
 
-### Phase 3: Cost Optimization
-- **Token Counting** - Accurate token counting using tiktoken
-- **Cost Tracking** - Real-time cost tracking per user/org
-- **Rate Limiting** - Per-user/org request and token limits
-- **Budget Alerts** - Alerts when approaching budget limits
-- **Hard Budget Limits** - Prevent overspending
+### Not implemented yet
 
-### Phase 4: Operations
-- **Prometheus Metrics** - Comprehensive metrics for monitoring
-- **Grafana Dashboards** - Pre-built dashboards for visualization
-- **Health Endpoints** - Provider health monitoring
-- **Request Analytics** - Usage statistics and cost breakdown
+- **Gateway key validation** - The `Authorization: Bearer` value is used as the user ID for rate limits and budgets. It is not checked against anything, so put an authenticating proxy in front before exposing the gateway.
+- **Load balancing across API keys** - Each provider takes a single key.
+- **Published load-test results** - k6 scripts are in `tests/load/k6`; no measured numbers yet.
 
 ## Quick Start
 
@@ -42,7 +29,7 @@ A production-grade LLM API gateway that provides caching, rate limiting, fallbac
 
 ```bash
 # Clone the repository
-git clone https://github.com/ishaymac/llm-gateway.git
+git clone https://github.com/ishay60/llm-gateway.git
 cd llm-gateway
 
 # Copy config and set API keys

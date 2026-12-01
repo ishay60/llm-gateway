@@ -7,16 +7,16 @@ import (
 	"math/rand"
 	"time"
 
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 // RetryConfig holds retry configuration
 type RetryConfig struct {
-	MaxRetries      int
-	InitialBackoff  time.Duration
-	MaxBackoff      time.Duration
-	BackoffFactor   float64
-	Jitter          float64 // Random jitter factor (0-1)
+	MaxRetries     int
+	InitialBackoff time.Duration
+	MaxBackoff     time.Duration
+	BackoffFactor  float64
+	Jitter         float64 // Random jitter factor (0-1)
 }
 
 // DefaultRetryConfig returns default retry configuration

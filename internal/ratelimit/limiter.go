@@ -10,13 +10,13 @@ import (
 
 // Limiter provides rate limiting functionality per user/org
 type Limiter struct {
-	mu             sync.RWMutex
-	limiters       map[string]*userLimiter
-	requestLimit   rate.Limit
-	tokenLimit     rate.Limit
-	burstSize      int
-	cleanupTicker  *time.Ticker
-	done           chan struct{}
+	mu            sync.RWMutex
+	limiters      map[string]*userLimiter
+	requestLimit  rate.Limit
+	tokenLimit    rate.Limit
+	burstSize     int
+	cleanupTicker *time.Ticker
+	done          chan struct{}
 }
 
 type userLimiter struct {

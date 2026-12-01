@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ishaymac/llm-gateway/internal/config"
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/config"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 var (

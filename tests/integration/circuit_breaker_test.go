@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/ishaymac/llm-gateway/internal/routing"
+	"github.com/ishay60/llm-gateway/internal/routing"
 )
 
 func TestCircuitBreakerClosed(t *testing.T) {

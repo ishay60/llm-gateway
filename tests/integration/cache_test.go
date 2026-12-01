@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ishaymac/llm-gateway/internal/cache"
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/cache"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 func TestMemoryCache(t *testing.T) {

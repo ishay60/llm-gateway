@@ -45,8 +45,8 @@ type ProviderConfig struct {
 
 // RoutingConfig holds routing configuration
 type RoutingConfig struct {
-	DefaultProvider string                  `mapstructure:"default_provider"`
-	Models          map[string]ModelConfig  `mapstructure:"models"`
+	DefaultProvider  string                 `mapstructure:"default_provider"`
+	Models           map[string]ModelConfig `mapstructure:"models"`
 	FallbackTriggers FallbackTriggersConfig `mapstructure:"fallback_triggers"`
 }
 
@@ -104,10 +104,10 @@ type LoggingConfig struct {
 
 // BudgetConfig holds budget and cost tracking configuration
 type BudgetConfig struct {
-	Enabled      bool                `mapstructure:"enabled"`
-	DefaultLimit float64             `mapstructure:"default_limit"`
-	AlertAt      float64             `mapstructure:"alert_at"` // Percentage, e.g., 0.8 for 80%
-	Limits       map[string]float64  `mapstructure:"limits"`   // User/org specific limits
+	Enabled      bool               `mapstructure:"enabled"`
+	DefaultLimit float64            `mapstructure:"default_limit"`
+	AlertAt      float64            `mapstructure:"alert_at"` // Percentage, e.g., 0.8 for 80%
+	Limits       map[string]float64 `mapstructure:"limits"`   // User/org specific limits
 }
 
 // Load loads configuration from file and environment
@@ -201,12 +201,12 @@ func setDefaults(v *viper.Viper) {
 }
 
 func bindEnvVars(v *viper.Viper) {
-	v.BindEnv("server.port", "GATEWAY_PORT")
-	v.BindEnv("providers.openai.api_key", "OPENAI_API_KEY")
-	v.BindEnv("providers.anthropic.api_key", "ANTHROPIC_API_KEY")
-	v.BindEnv("providers.cohere.api_key", "COHERE_API_KEY")
-	v.BindEnv("cache.redis.address", "REDIS_ADDRESS")
-	v.BindEnv("cache.redis.password", "REDIS_PASSWORD")
+	_ = v.BindEnv("server.port", "GATEWAY_PORT")
+	_ = v.BindEnv("providers.openai.api_key", "OPENAI_API_KEY")
+	_ = v.BindEnv("providers.anthropic.api_key", "ANTHROPIC_API_KEY")
+	_ = v.BindEnv("providers.cohere.api_key", "COHERE_API_KEY")
+	_ = v.BindEnv("cache.redis.address", "REDIS_ADDRESS")
+	_ = v.BindEnv("cache.redis.password", "REDIS_PASSWORD")
 }
 
 func loadAPIKeysFromEnv(cfg *Config) {

@@ -10,14 +10,14 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"go.uber.org/zap"
 
-	"github.com/ishaymac/llm-gateway/internal/analytics"
-	"github.com/ishaymac/llm-gateway/internal/cache"
-	"github.com/ishaymac/llm-gateway/internal/config"
-	"github.com/ishaymac/llm-gateway/internal/metrics"
-	"github.com/ishaymac/llm-gateway/internal/providers"
-	"github.com/ishaymac/llm-gateway/internal/proxy"
-	"github.com/ishaymac/llm-gateway/internal/ratelimit"
-	"github.com/ishaymac/llm-gateway/internal/routing"
+	"github.com/ishay60/llm-gateway/internal/analytics"
+	"github.com/ishay60/llm-gateway/internal/cache"
+	"github.com/ishay60/llm-gateway/internal/config"
+	"github.com/ishay60/llm-gateway/internal/metrics"
+	"github.com/ishay60/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/proxy"
+	"github.com/ishay60/llm-gateway/internal/ratelimit"
+	"github.com/ishay60/llm-gateway/internal/routing"
 )
 
 // Server represents the HTTP server
@@ -63,10 +63,10 @@ func New(cfg *config.Config, logger *zap.Logger) (*Server, error) {
 	if cfg.Cache.Enabled {
 		var err error
 		c, err = cache.NewRedisCache(cache.Config{
-			TTL:          cfg.Cache.TTL,
-			RedisAddress: cfg.Cache.Redis.Address,
+			TTL:           cfg.Cache.TTL,
+			RedisAddress:  cfg.Cache.Redis.Address,
 			RedisPassword: cfg.Cache.Redis.Password,
-			RedisDB:      cfg.Cache.Redis.DB,
+			RedisDB:       cfg.Cache.Redis.DB,
 		})
 		if err != nil {
 			logger.Warn("failed to connect to Redis, using memory cache", zap.Error(err))

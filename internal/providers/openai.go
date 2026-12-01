@@ -52,13 +52,13 @@ func (p *OpenAIProvider) Name() string {
 // SupportsModel checks if the provider supports a given model
 func (p *OpenAIProvider) SupportsModel(model string) bool {
 	supportedModels := map[string]bool{
-		"gpt-4":             true,
-		"gpt-4-turbo":       true,
+		"gpt-4":               true,
+		"gpt-4-turbo":         true,
 		"gpt-4-turbo-preview": true,
-		"gpt-4o":            true,
-		"gpt-4o-mini":       true,
-		"gpt-3.5-turbo":     true,
-		"gpt-3.5-turbo-16k": true,
+		"gpt-4o":              true,
+		"gpt-4o-mini":         true,
+		"gpt-3.5-turbo":       true,
+		"gpt-3.5-turbo-16k":   true,
 	}
 	return supportedModels[model]
 }
@@ -85,14 +85,14 @@ func (p *OpenAIProvider) Health(ctx context.Context) error {
 
 // openAIRequest represents the OpenAI API request format
 type openAIRequest struct {
-	Model       string           `json:"model"`
-	Messages    []openAIMessage  `json:"messages"`
-	Temperature *float64         `json:"temperature,omitempty"`
-	MaxTokens   *int             `json:"max_tokens,omitempty"`
-	TopP        *float64         `json:"top_p,omitempty"`
-	Stream      bool             `json:"stream,omitempty"`
-	Stop        []string         `json:"stop,omitempty"`
-	User        string           `json:"user,omitempty"`
+	Model       string          `json:"model"`
+	Messages    []openAIMessage `json:"messages"`
+	Temperature *float64        `json:"temperature,omitempty"`
+	MaxTokens   *int            `json:"max_tokens,omitempty"`
+	TopP        *float64        `json:"top_p,omitempty"`
+	Stream      bool            `json:"stream,omitempty"`
+	Stop        []string        `json:"stop,omitempty"`
+	User        string          `json:"user,omitempty"`
 }
 
 type openAIMessage struct {
@@ -103,13 +103,13 @@ type openAIMessage struct {
 
 // openAIResponse represents the OpenAI API response format
 type openAIResponse struct {
-	ID      string           `json:"id"`
-	Object  string           `json:"object"`
-	Created int64            `json:"created"`
-	Model   string           `json:"model"`
-	Choices []openAIChoice   `json:"choices"`
-	Usage   openAIUsage      `json:"usage"`
-	Error   *openAIError     `json:"error,omitempty"`
+	ID      string         `json:"id"`
+	Object  string         `json:"object"`
+	Created int64          `json:"created"`
+	Model   string         `json:"model"`
+	Choices []openAIChoice `json:"choices"`
+	Usage   openAIUsage    `json:"usage"`
+	Error   *openAIError   `json:"error,omitempty"`
 }
 
 type openAIChoice struct {
@@ -160,10 +160,10 @@ func (p *OpenAIProvider) ChatCompletion(ctx context.Context, req *ChatCompletion
 	resp, err := p.httpClient.Do(httpReq)
 	if err != nil {
 		return nil, &ProviderError{
-			Provider:   p.Name(),
-			Message:    "request failed",
-			Retryable:  true,
-			Err:        err,
+			Provider:  p.Name(),
+			Message:   "request failed",
+			Retryable: true,
+			Err:       err,
 		}
 	}
 	defer resp.Body.Close()
@@ -239,19 +239,15 @@ func (p *OpenAIProvider) ChatCompletionStream(ctx context.Context, req *ChatComp
 	}
 
 	return &openAIStream{
-		reader:  bufio.NewReader(resp.Body),
-		closer:  resp.Body,
+		reader: bufio.NewReader(resp.Body),
+		closer: resp.Body,
 	}, nil
 }
 
 func (p *OpenAIProvider) convertRequest(req *ChatCompletionRequest) *openAIRequest {
 	messages := make([]openAIMessage, len(req.Messages))
 	for i, m := range req.Messages {
-		messages[i] = openAIMessage{
-			Role:    m.Role,
-			Content: m.Content,
-			Name:    m.Name,
-		}
+		messages[i] = openAIMessage(m)
 	}
 
 	return &openAIRequest{
@@ -297,7 +293,7 @@ func (p *OpenAIProvider) convertResponse(resp *openAIResponse) *ChatCompletionRe
 
 func (p *OpenAIProvider) handleError(statusCode int, body []byte) *ProviderError {
 	var errResp openAIResponse
-	json.Unmarshal(body, &errResp)
+	_ = json.Unmarshal(body, &errResp) // best effort: errResp stays empty if the body is not JSON
 
 	message := "unknown error"
 	if errResp.Error != nil {
@@ -361,17 +357,17 @@ func (s *openAIStream) Close() error {
 }
 
 type openAIStreamChunk struct {
-	ID      string                `json:"id"`
-	Object  string                `json:"object"`
-	Created int64                 `json:"created"`
-	Model   string                `json:"model"`
-	Choices []openAIStreamChoice  `json:"choices"`
+	ID      string               `json:"id"`
+	Object  string               `json:"object"`
+	Created int64                `json:"created"`
+	Model   string               `json:"model"`
+	Choices []openAIStreamChoice `json:"choices"`
 }
 
 type openAIStreamChoice struct {
-	Index        int              `json:"index"`
-	Delta        openAIDelta      `json:"delta"`
-	FinishReason string           `json:"finish_reason,omitempty"`
+	Index        int         `json:"index"`
+	Delta        openAIDelta `json:"delta"`
+	FinishReason string      `json:"finish_reason,omitempty"`
 }
 
 type openAIDelta struct {

@@ -5,25 +5,25 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 // RequestLog represents a logged request
 type RequestLog struct {
-	ID            string                 `json:"id"`
-	Timestamp     time.Time              `json:"timestamp"`
-	UserID        string                 `json:"user_id,omitempty"`
-	OrgID         string                 `json:"org_id,omitempty"`
-	Provider      string                 `json:"provider"`
-	Model         string                 `json:"model"`
-	InputTokens   int                    `json:"input_tokens"`
-	OutputTokens  int                    `json:"output_tokens"`
-	LatencyMS     float64                `json:"latency_ms"`
-	Cost          float64                `json:"cost"`
-	Cached        bool                   `json:"cached"`
-	Status        string                 `json:"status"`
-	ErrorMessage  string                 `json:"error_message,omitempty"`
-	Metadata      map[string]interface{} `json:"metadata,omitempty"`
+	ID           string                 `json:"id"`
+	Timestamp    time.Time              `json:"timestamp"`
+	UserID       string                 `json:"user_id,omitempty"`
+	OrgID        string                 `json:"org_id,omitempty"`
+	Provider     string                 `json:"provider"`
+	Model        string                 `json:"model"`
+	InputTokens  int                    `json:"input_tokens"`
+	OutputTokens int                    `json:"output_tokens"`
+	LatencyMS    float64                `json:"latency_ms"`
+	Cost         float64                `json:"cost"`
+	Cached       bool                   `json:"cached"`
+	Status       string                 `json:"status"`
+	ErrorMessage string                 `json:"error_message,omitempty"`
+	Metadata     map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // Tracker tracks analytics and request logs
@@ -154,15 +154,15 @@ func (t *Tracker) GetCostTracker() *CostTracker {
 
 // UsageStats holds aggregated usage statistics
 type UsageStats struct {
-	TotalRequests      int                    `json:"total_requests"`
-	SuccessfulRequests int                    `json:"successful_requests"`
-	CachedRequests     int                    `json:"cached_requests"`
-	TotalInputTokens   int                    `json:"total_input_tokens"`
-	TotalOutputTokens  int                    `json:"total_output_tokens"`
-	TotalCost          float64                `json:"total_cost"`
-	TotalLatencyMS     float64                `json:"total_latency_ms"`
-	AverageLatencyMS   float64                `json:"average_latency_ms"`
-	CacheHitRate       float64                `json:"cache_hit_rate"`
+	TotalRequests      int                      `json:"total_requests"`
+	SuccessfulRequests int                      `json:"successful_requests"`
+	CachedRequests     int                      `json:"cached_requests"`
+	TotalInputTokens   int                      `json:"total_input_tokens"`
+	TotalOutputTokens  int                      `json:"total_output_tokens"`
+	TotalCost          float64                  `json:"total_cost"`
+	TotalLatencyMS     float64                  `json:"total_latency_ms"`
+	AverageLatencyMS   float64                  `json:"average_latency_ms"`
+	CacheHitRate       float64                  `json:"cache_hit_rate"`
 	ByProvider         map[string]ProviderStats `json:"by_provider"`
 	ByModel            map[string]ModelStats    `json:"by_model"`
 }
@@ -226,14 +226,14 @@ func CreateLog(
 
 // QueryOptions holds options for querying logs
 type QueryOptions struct {
-	UserID    string
-	Provider  string
-	Model     string
-	Since     time.Time
-	Until     time.Time
-	Limit     int
-	Offset    int
-	Status    string
+	UserID   string
+	Provider string
+	Model    string
+	Since    time.Time
+	Until    time.Time
+	Limit    int
+	Offset   int
+	Status   string
 }
 
 // Query queries logs with options

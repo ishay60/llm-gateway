@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ishaymac/llm-gateway/internal/config"
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/config"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 // mockProvider is a mock implementation of the Provider interface

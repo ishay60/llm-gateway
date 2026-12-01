@@ -6,7 +6,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 // StreamWriter handles writing SSE streams

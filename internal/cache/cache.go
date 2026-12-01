@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/go-redis/redis/v8"
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 var (
@@ -42,10 +42,10 @@ type Stats struct {
 
 // Config holds cache configuration
 type Config struct {
-	TTL          time.Duration
-	RedisAddress string
+	TTL           time.Duration
+	RedisAddress  string
 	RedisPassword string
-	RedisDB      int
+	RedisDB       int
 }
 
 // RedisCache implements Cache using Redis
