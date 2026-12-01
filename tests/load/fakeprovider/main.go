@@ -45,10 +45,10 @@ func main() {
 	mux.HandleFunc("/v1/chat/completions", handleChat)
 	mux.HandleFunc("/v1/models", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprint(w, `{"object":"list","data":[{"id":"fake-model","object":"model"}]}`)
+		_, _ = fmt.Fprint(w, `{"object":"list","data":[{"id":"fake-model","object":"model"}]}`)
 	})
 	mux.HandleFunc("/stats", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintf(w, "requests_seen %d\n", requestsSeen.Load())
+		_, _ = fmt.Fprintf(w, "requests_seen %d\n", requestsSeen.Load())
 	})
 	log.Printf("fakeprovider listening on %s (no real provider is called)", *addr)
 	log.Fatal(http.ListenAndServe(*addr, mux))
@@ -91,7 +91,7 @@ func handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{
+	_ = json.NewEncoder(w).Encode(map[string]any{
 		"id": "fake-" + fmt.Sprint(time.Now().UnixNano()), "object": "chat.completion",
 		"created": time.Now().Unix(), "model": req.Model,
 		"choices": []map[string]any{{"index": 0, "finish_reason": "stop",
@@ -132,12 +132,12 @@ func stream(w http.ResponseWriter, r *http.Request, model string) {
 		"usage": map[string]int{"prompt_tokens": *promptToks, "completion_tokens": *chunks,
 			"total_tokens": *promptToks + *chunks},
 	})
-	fmt.Fprintf(w, "data: %s\n\ndata: [DONE]\n\n", b)
+	_, _ = fmt.Fprintf(w, "data: %s\n\ndata: [DONE]\n\n", b)
 	fl.Flush()
 }
 
 func writeErr(w http.ResponseWriter, code int, msg string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
-	json.NewEncoder(w).Encode(map[string]any{"error": map[string]string{"message": msg, "type": "fake_error"}})
+	_ = json.NewEncoder(w).Encode(map[string]any{"error": map[string]string{"message": msg, "type": "fake_error"}})
 }

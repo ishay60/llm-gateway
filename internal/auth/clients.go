@@ -81,7 +81,7 @@ type StaticKeyStore struct {
 // instead of locking clients out (or letting two clients share one identity) at request time.
 func NewStaticKeyStore(entries []KeyEntry) (*StaticKeyStore, error) {
 	if len(entries) == 0 {
-		return nil, errors.New("no clients configured: add at least one entry under clients:")
+		return nil, errors.New("no clients configured (add at least one entry under clients)")
 	}
 	byHash := make(map[string]*Client, len(entries))
 	ids := make(map[string]bool, len(entries))
