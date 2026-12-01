@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ishaymac/llm-gateway/internal/config"
-	"github.com/ishaymac/llm-gateway/internal/server"
+	"github.com/ishay60/llm-gateway/internal/config"
+	"github.com/ishay60/llm-gateway/internal/server"
 )
 
 func TestHealthEndpoint(t *testing.T) {

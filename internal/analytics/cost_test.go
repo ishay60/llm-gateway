@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 func TestCostTrackerCalculateCost(t *testing.T) {

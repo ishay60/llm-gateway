@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/ishaymac/llm-gateway/internal/ratelimit"
+	"github.com/ishay60/llm-gateway/internal/ratelimit"
 )
 
 func TestRateLimiter(t *testing.T) {

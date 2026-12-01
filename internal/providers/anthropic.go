@@ -52,13 +52,13 @@ func (p *AnthropicProvider) Name() string {
 // SupportsModel checks if the provider supports a given model
 func (p *AnthropicProvider) SupportsModel(model string) bool {
 	supportedModels := map[string]bool{
-		"claude-3-opus":         true,
-		"claude-3-opus-20240229": true,
-		"claude-3-sonnet":       true,
-		"claude-3-sonnet-20240229": true,
-		"claude-3-haiku":        true,
-		"claude-3-haiku-20240307": true,
-		"claude-3-5-sonnet":     true,
+		"claude-3-opus":              true,
+		"claude-3-opus-20240229":     true,
+		"claude-3-sonnet":            true,
+		"claude-3-sonnet-20240229":   true,
+		"claude-3-haiku":             true,
+		"claude-3-haiku-20240307":    true,
+		"claude-3-5-sonnet":          true,
 		"claude-3-5-sonnet-20240620": true,
 		"claude-3-5-sonnet-20241022": true,
 	}
@@ -96,14 +96,14 @@ func (p *AnthropicProvider) Health(ctx context.Context) error {
 
 // anthropicRequest represents the Anthropic API request format
 type anthropicRequest struct {
-	Model       string             `json:"model"`
-	Messages    []anthropicMessage `json:"messages"`
-	MaxTokens   int                `json:"max_tokens"`
-	Temperature *float64           `json:"temperature,omitempty"`
-	TopP        *float64           `json:"top_p,omitempty"`
-	Stream      bool               `json:"stream,omitempty"`
-	System      string             `json:"system,omitempty"`
-	StopSequences []string         `json:"stop_sequences,omitempty"`
+	Model         string             `json:"model"`
+	Messages      []anthropicMessage `json:"messages"`
+	MaxTokens     int                `json:"max_tokens"`
+	Temperature   *float64           `json:"temperature,omitempty"`
+	TopP          *float64           `json:"top_p,omitempty"`
+	Stream        bool               `json:"stream,omitempty"`
+	System        string             `json:"system,omitempty"`
+	StopSequences []string           `json:"stop_sequences,omitempty"`
 }
 
 type anthropicMessage struct {
@@ -113,15 +113,15 @@ type anthropicMessage struct {
 
 // anthropicResponse represents the Anthropic API response format
 type anthropicResponse struct {
-	ID           string            `json:"id"`
-	Type         string            `json:"type"`
-	Role         string            `json:"role"`
+	ID           string             `json:"id"`
+	Type         string             `json:"type"`
+	Role         string             `json:"role"`
 	Content      []anthropicContent `json:"content"`
-	Model        string            `json:"model"`
-	StopReason   string            `json:"stop_reason"`
-	StopSequence string            `json:"stop_sequence,omitempty"`
-	Usage        anthropicUsage    `json:"usage"`
-	Error        *anthropicError   `json:"error,omitempty"`
+	Model        string             `json:"model"`
+	StopReason   string             `json:"stop_reason"`
+	StopSequence string             `json:"stop_sequence,omitempty"`
+	Usage        anthropicUsage     `json:"usage"`
+	Error        *anthropicError    `json:"error,omitempty"`
 }
 
 type anthropicContent struct {
@@ -356,7 +356,7 @@ func (p *AnthropicProvider) handleError(statusCode int, body []byte) *ProviderEr
 	var errResp struct {
 		Error anthropicError `json:"error"`
 	}
-	json.Unmarshal(body, &errResp)
+	_ = json.Unmarshal(body, &errResp) // best effort: errResp stays empty if the body is not JSON
 
 	message := "unknown error"
 	if errResp.Error.Message != "" {
@@ -375,10 +375,10 @@ func (p *AnthropicProvider) handleError(statusCode int, body []byte) *ProviderEr
 
 // anthropicStream implements ChatCompletionStream for Anthropic
 type anthropicStream struct {
-	reader     *bufio.Reader
-	closer     io.Closer
-	msgID      string
-	model      string
+	reader      *bufio.Reader
+	closer      io.Closer
+	msgID       string
+	model       string
 	inputTokens int
 }
 

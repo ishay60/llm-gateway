@@ -36,14 +36,14 @@ type Provider interface {
 
 // ChatCompletionRequest represents a unified chat completion request
 type ChatCompletionRequest struct {
-	Model       string     `json:"model"`
-	Messages    []Message  `json:"messages"`
-	Temperature *float64   `json:"temperature,omitempty"`
-	MaxTokens   *int       `json:"max_tokens,omitempty"`
-	TopP        *float64   `json:"top_p,omitempty"`
-	Stream      bool       `json:"stream,omitempty"`
-	Stop        []string   `json:"stop,omitempty"`
-	User        string     `json:"user,omitempty"`
+	Model       string    `json:"model"`
+	Messages    []Message `json:"messages"`
+	Temperature *float64  `json:"temperature,omitempty"`
+	MaxTokens   *int      `json:"max_tokens,omitempty"`
+	TopP        *float64  `json:"top_p,omitempty"`
+	Stream      bool      `json:"stream,omitempty"`
+	Stop        []string  `json:"stop,omitempty"`
+	User        string    `json:"user,omitempty"`
 
 	// Gateway-specific options
 	GatewayOptions *GatewayOptions `json:"x-gateway,omitempty"`
@@ -83,9 +83,9 @@ type ChatCompletionResponse struct {
 
 // Choice represents a completion choice
 type Choice struct {
-	Index        int      `json:"index"`
-	Message      Message  `json:"message"`
-	FinishReason string   `json:"finish_reason"`
+	Index        int     `json:"index"`
+	Message      Message `json:"message"`
+	FinishReason string  `json:"finish_reason"`
 }
 
 // Usage represents token usage statistics

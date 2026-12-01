@@ -4,8 +4,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/ishaymac/llm-gateway/internal/config"
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/config"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 var (
@@ -183,13 +183,13 @@ func (c *CostTracker) GetCostBreakdown(userID string) CostBreakdown {
 	}
 
 	return CostBreakdown{
-		UserID:         userID,
-		TotalCost:      cost,
-		BudgetLimit:    limit,
+		UserID:          userID,
+		TotalCost:       cost,
+		BudgetLimit:     limit,
 		BudgetRemaining: remaining,
-		UsagePercent:   percentage,
-		AtRisk:         percentage >= c.alertAt*100,
-		Exceeded:       cost >= limit,
+		UsagePercent:    percentage,
+		AtRisk:          percentage >= c.alertAt*100,
+		Exceeded:        cost >= limit,
 	}
 }
 

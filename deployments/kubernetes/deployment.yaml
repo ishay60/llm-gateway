@@ -21,7 +21,7 @@ spec:
       serviceAccountName: llm-gateway
       containers:
         - name: llm-gateway
-          image: ghcr.io/ishaymac/llm-gateway:latest
+          image: ghcr.io/ishay60/llm-gateway:latest
           imagePullPolicy: Always
           ports:
             - name: http

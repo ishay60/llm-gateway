@@ -8,12 +8,12 @@ import (
 	"github.com/google/uuid"
 	"go.uber.org/zap"
 
-	"github.com/ishaymac/llm-gateway/internal/analytics"
-	"github.com/ishaymac/llm-gateway/internal/cache"
-	"github.com/ishaymac/llm-gateway/internal/metrics"
-	"github.com/ishaymac/llm-gateway/internal/providers"
-	"github.com/ishaymac/llm-gateway/internal/ratelimit"
-	"github.com/ishaymac/llm-gateway/internal/routing"
+	"github.com/ishay60/llm-gateway/internal/analytics"
+	"github.com/ishay60/llm-gateway/internal/cache"
+	"github.com/ishay60/llm-gateway/internal/metrics"
+	"github.com/ishay60/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/ratelimit"
+	"github.com/ishay60/llm-gateway/internal/routing"
 )
 
 // Proxy handles proxying requests to LLM providers

@@ -54,11 +54,11 @@ func (p *CohereProvider) Name() string {
 // SupportsModel checks if the provider supports a given model
 func (p *CohereProvider) SupportsModel(model string) bool {
 	supportedModels := map[string]bool{
-		"command":          true,
-		"command-r":        true,
-		"command-r-plus":   true,
-		"command-light":    true,
-		"command-nightly":  true,
+		"command":         true,
+		"command-r":       true,
+		"command-r-plus":  true,
+		"command-light":   true,
+		"command-nightly": true,
 	}
 	return supportedModels[model]
 }
@@ -85,15 +85,15 @@ func (p *CohereProvider) Health(ctx context.Context) error {
 
 // cohereRequest represents the Cohere chat API request format
 type cohereRequest struct {
-	Model             string           `json:"model"`
-	Message           string           `json:"message"`
-	ChatHistory       []cohereMessage  `json:"chat_history,omitempty"`
-	Preamble          string           `json:"preamble,omitempty"`
-	Temperature       *float64         `json:"temperature,omitempty"`
-	MaxTokens         *int             `json:"max_tokens,omitempty"`
-	P                 *float64         `json:"p,omitempty"`
-	Stream            bool             `json:"stream,omitempty"`
-	StopSequences     []string         `json:"stop_sequences,omitempty"`
+	Model         string          `json:"model"`
+	Message       string          `json:"message"`
+	ChatHistory   []cohereMessage `json:"chat_history,omitempty"`
+	Preamble      string          `json:"preamble,omitempty"`
+	Temperature   *float64        `json:"temperature,omitempty"`
+	MaxTokens     *int            `json:"max_tokens,omitempty"`
+	P             *float64        `json:"p,omitempty"`
+	Stream        bool            `json:"stream,omitempty"`
+	StopSequences []string        `json:"stop_sequences,omitempty"`
 }
 
 type cohereMessage struct {
@@ -103,12 +103,12 @@ type cohereMessage struct {
 
 // cohereResponse represents the Cohere chat API response format
 type cohereResponse struct {
-	ResponseID    string            `json:"response_id"`
-	Text          string            `json:"text"`
-	GenerationID  string            `json:"generation_id"`
-	ChatHistory   []cohereMessage   `json:"chat_history"`
-	FinishReason  string            `json:"finish_reason"`
-	Meta          cohereMeta        `json:"meta"`
+	ResponseID   string          `json:"response_id"`
+	Text         string          `json:"text"`
+	GenerationID string          `json:"generation_id"`
+	ChatHistory  []cohereMessage `json:"chat_history"`
+	FinishReason string          `json:"finish_reason"`
+	Meta         cohereMeta      `json:"meta"`
 }
 
 type cohereMeta struct {
@@ -343,7 +343,7 @@ func (p *CohereProvider) handleError(statusCode int, body []byte) *ProviderError
 	var errResp struct {
 		Message string `json:"message"`
 	}
-	json.Unmarshal(body, &errResp)
+	_ = json.Unmarshal(body, &errResp) // best effort: errResp stays empty if the body is not JSON
 
 	message := "unknown error"
 	if errResp.Message != "" {

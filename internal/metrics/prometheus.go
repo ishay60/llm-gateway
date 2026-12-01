@@ -1,6 +1,8 @@
 package metrics
 
 import (
+	"sync"
+
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 )
@@ -25,8 +27,8 @@ type Metrics struct {
 	CacheLatency     prometheus.Histogram
 
 	// Reliability metrics
-	FallbacksTotal     *prometheus.CounterVec
-	RetriesTotal       *prometheus.CounterVec
+	FallbacksTotal      *prometheus.CounterVec
+	RetriesTotal        *prometheus.CounterVec
 	CircuitBreakerState *prometheus.GaugeVec
 
 	// Provider metrics
@@ -38,10 +40,23 @@ type Metrics struct {
 	RateLimitHits *prometheus.CounterVec
 }
 
-// NewMetrics creates and registers all metrics
+var (
+	instancesMu sync.Mutex
+	instances   = map[string]*Metrics{}
+)
+
+// NewMetrics creates and registers all metrics. Collectors are registered
+// on the default Prometheus registry, which rejects duplicates, so repeated
+// calls with the same namespace return the instance created by the first.
 func NewMetrics(namespace string) *Metrics {
 	if namespace == "" {
 		namespace = "llm_gateway"
+	}
+
+	instancesMu.Lock()
+	defer instancesMu.Unlock()
+	if existing, ok := instances[namespace]; ok {
+		return existing
 	}
 
 	m := &Metrics{
@@ -189,6 +204,7 @@ func NewMetrics(namespace string) *Metrics {
 		),
 	}
 
+	instances[namespace] = m
 	return m
 }
 

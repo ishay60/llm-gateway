@@ -8,10 +8,11 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
 
-	"github.com/ishaymac/llm-gateway/internal/analytics"
-	"github.com/ishaymac/llm-gateway/internal/providers"
-	"github.com/ishaymac/llm-gateway/internal/proxy"
+	"github.com/ishay60/llm-gateway/internal/analytics"
+	"github.com/ishay60/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/proxy"
 )
 
 // ChatCompletionRequest extends the provider request with gateway options
@@ -147,12 +148,12 @@ func (s *Server) handleStreamingChatCompletion(c *gin.Context, req *providers.Ch
 
 	stream, err := s.proxy.ChatCompletionStream(c.Request.Context(), req, userID)
 	if err != nil {
-		sw.WriteError(err)
+		_ = sw.WriteError(err)
 		return
 	}
 
 	if err := proxy.StreamFromProvider(stream, sw); err != nil && err != io.EOF {
-		s.logger.Error("streaming error", err)
+		s.logger.Error("streaming error", zap.Error(err))
 	}
 }
 
@@ -310,9 +311,9 @@ func (s *Server) handleGetLimits(c *gin.Context) {
 	stats := s.rateLimiter.GetStats(userIDStr)
 
 	c.JSON(http.StatusOK, gin.H{
-		"user_id":            userIDStr,
-		"requests_remaining": stats.RequestsRemaining,
-		"tokens_remaining":   stats.TokensRemaining,
+		"user_id":             userIDStr,
+		"requests_remaining":  stats.RequestsRemaining,
+		"tokens_remaining":    stats.TokensRemaining,
 		"requests_per_minute": s.cfg.RateLimit.RequestsPerMinute,
 		"tokens_per_minute":   s.cfg.RateLimit.TokensPerMinute,
 	})
