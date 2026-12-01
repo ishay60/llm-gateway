@@ -102,10 +102,10 @@ Done when: `tests/load/results/run-*.json` exist for each run and you can say, w
 
 ### Step 2 - Per-client keys
 Skeleton: `internal/auth/clients.go`, tests `internal/auth/clients_test.go`.
-- [ ] `HashKey`, `StaticKeyStore`, `Middleware`, `FromContext`; config section `clients:` with `key_sha256`.
-- [ ] Replace `server.authMiddleware`; every downstream use of `user_id` becomes `client.ID`.
-- [ ] `PUT /gateway/v1/limits` and `/budget`: admin key only, or remove.
-- [ ] Never log or label the raw key.
+- [x] `HashKey`, `StaticKeyStore`, `Middleware`, `FromContext`; config section `clients:` with `key_sha256`.
+- [x] Replace `server.authMiddleware`; every downstream use of `user_id` becomes `client.ID`.
+- [x] `PUT /gateway/v1/limits` and `/budget`: admin key only, or remove. (Removed: limits and budgets come from config.)
+- [x] Never log or label the raw key.
 - [ ] Give summary-engine its own key; its OpenAI SDK call points `base_url` at the gateway.
 
 Done when: unknown key -> 401, store error -> 503, `/metrics` shows `client_id="summary-engine"` and no key material, auth tests pass.

@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/ishay60/llm-gateway/internal/auth"
 	"github.com/ishay60/llm-gateway/internal/config"
 	"github.com/ishay60/llm-gateway/internal/server"
 )
@@ -86,6 +87,20 @@ func TestChatCompletionsInvalidRequest(t *testing.T) {
 	srv.GetRouter().ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestUnknownOrMissingKeyIs401(t *testing.T) {
+	srv := setupTestServer(t)
+
+	for _, authz := range []string{"", "Bearer not-a-configured-key", "test-api-key"} {
+		w := httptest.NewRecorder()
+		req, _ := http.NewRequest("GET", "/v1/models", nil)
+		if authz != "" {
+			req.Header.Set("Authorization", authz)
+		}
+		srv.GetRouter().ServeHTTP(w, req)
+		assert.Equal(t, http.StatusUnauthorized, w.Code, "Authorization: %q", authz)
+	}
 }
 
 func TestListModels(t *testing.T) {
@@ -220,6 +235,9 @@ func setupTestServer(t *testing.T) *server.Server {
 			Enabled:      true,
 			DefaultLimit: 100.0,
 			AlertAt:      0.8,
+		},
+		Clients: []auth.KeyEntry{
+			{KeySHA256: auth.HashKey("test-api-key"), Client: auth.Client{ID: "test-client"}},
 		},
 	}
 

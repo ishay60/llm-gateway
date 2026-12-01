@@ -141,6 +141,16 @@ budget:
   default_limit: 100.0  # $100 default budget
   alert_at: 0.8  # Alert at 80% usage
   limits:
-    # User-specific limits
-    # user-123: 500.0
-    # org-456: 1000.0
+    # Per-client limits, keyed by client id (see clients: below)
+    # summary-engine: 500.0
+
+# Callers allowed to use the gateway. Required: the gateway refuses to start without at least one.
+# Every request must send "Authorization: Bearer <key>"; unknown keys get 401.
+# Only the SHA-256 of each key is stored here. To add a client:
+#   KEY=$(openssl rand -hex 32)                 # give this to the client, keep it out of git
+#   printf %s "$KEY" | shasum -a 256            # put this digest in key_sha256
+# The id (not the key) is what appears in rate limits, budgets, logs and metrics.
+clients:
+  # - id: "summary-engine"
+  #   name: "Summary engine"
+  #   key_sha256: "<64 hex characters>"

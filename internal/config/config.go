@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"github.com/spf13/viper"
+
+	"github.com/ishay60/llm-gateway/internal/auth"
 )
 
 // Config holds all configuration for the gateway
@@ -17,6 +19,9 @@ type Config struct {
 	Metrics   MetricsConfig   `mapstructure:"metrics"`
 	Logging   LoggingConfig   `mapstructure:"logging"`
 	Budget    BudgetConfig    `mapstructure:"budget"`
+
+	// Clients are the callers allowed to use the gateway, each with a hashed key.
+	Clients []auth.KeyEntry `mapstructure:"clients"`
 }
 
 // ServerConfig holds server-related configuration

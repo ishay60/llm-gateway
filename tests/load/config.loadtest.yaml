@@ -59,3 +59,9 @@ budget:
   enabled: true
   default_limit: 1000000.0
   alert_at: 0.8
+
+# k6 sends "Bearer loadtest-client-a" (API_KEY default in k6/gateway_capacity.js).
+# This key is public and only for the local fake upstream; never reuse it elsewhere.
+clients:
+  - id: "loadtest"
+    key_sha256: "305cf97e853af99b57993ede04a1216e99b93386205a25a82232d9d87a369790"

@@ -20,7 +20,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/ishaymac/llm-gateway/internal/providers"
+	"github.com/ishay60/llm-gateway/internal/providers"
 )
 
 // ErrNotImplemented marks skeleton code that still has to be written.

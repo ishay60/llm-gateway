@@ -91,3 +91,17 @@ func TestFallbackTriggersDefault(t *testing.T) {
 	assert.True(t, triggers.Timeout)
 	assert.Contains(t, triggers.ErrorContains, "rate_limit")
 }
+
+func TestLoadClients(t *testing.T) {
+	cfg, err := Load("../../tests/load/config.loadtest.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cfg.Clients) != 1 {
+		t.Fatalf("clients = %+v, want 1 entry", cfg.Clients)
+	}
+	c := cfg.Clients[0]
+	if c.Client.ID != "loadtest" || len(c.KeySHA256) != 64 {
+		t.Fatalf("client = %+v, want id loadtest with a 64-char key_sha256", c)
+	}
+}

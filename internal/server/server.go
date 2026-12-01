@@ -11,6 +11,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/ishay60/llm-gateway/internal/analytics"
+	"github.com/ishay60/llm-gateway/internal/auth"
 	"github.com/ishay60/llm-gateway/internal/cache"
 	"github.com/ishay60/llm-gateway/internal/config"
 	"github.com/ishay60/llm-gateway/internal/metrics"
@@ -32,6 +33,7 @@ type Server struct {
 	tracker     *analytics.Tracker
 	cache       cache.Cache
 	rateLimiter *ratelimit.Limiter
+	keys        auth.KeyStore
 }
 
 // New creates a new server
@@ -42,6 +44,12 @@ func New(cfg *config.Config, logger *zap.Logger) (*Server, error) {
 		if err != nil {
 			return nil, err
 		}
+	}
+
+	// Gateway keys first: a bad clients: section must stop startup before anything else is built.
+	keys, err := auth.NewStaticKeyStore(cfg.Clients)
+	if err != nil {
+		return nil, fmt.Errorf("auth: %w", err)
 	}
 
 	// Create metrics
@@ -162,6 +170,7 @@ func New(cfg *config.Config, logger *zap.Logger) (*Server, error) {
 		tracker:     tracker,
 		cache:       c,
 		rateLimiter: rateLimiter,
+		keys:        keys,
 	}
 
 	s.setupRoutes()
@@ -216,13 +225,13 @@ func (s *Server) setupRoutes() {
 	// OpenAI-compatible API
 	v1 := s.router.Group("/v1")
 	{
-		v1.POST("/chat/completions", s.authMiddleware(), s.handleChatCompletions)
-		v1.GET("/models", s.authMiddleware(), s.handleListModels)
+		v1.POST("/chat/completions", auth.Middleware(s.keys), s.handleChatCompletions)
+		v1.GET("/models", auth.Middleware(s.keys), s.handleListModels)
 	}
 
 	// Gateway-specific API
 	gateway := s.router.Group("/gateway/v1")
-	gateway.Use(s.authMiddleware())
+	gateway.Use(auth.Middleware(s.keys))
 	{
 		// Usage & Analytics
 		gateway.GET("/usage", s.handleGetUsage)
@@ -233,9 +242,9 @@ func (s *Server) setupRoutes() {
 		gateway.GET("/providers", s.handleListProviders)
 		gateway.GET("/providers/:name/health", s.handleProviderHealth)
 
-		// Rate Limits
+		// Rate limits and budgets are read-only over HTTP: they come from config, so a client
+		// cannot raise its own.
 		gateway.GET("/limits", s.handleGetLimits)
-		gateway.PUT("/limits", s.handleUpdateLimits)
 
 		// Cache
 		gateway.GET("/cache/stats", s.handleCacheStats)
@@ -243,7 +252,6 @@ func (s *Server) setupRoutes() {
 
 		// Budget
 		gateway.GET("/budget", s.handleGetBudget)
-		gateway.PUT("/budget", s.handleUpdateBudget)
 	}
 }
 
@@ -279,32 +287,13 @@ func (s *Server) corsMiddleware() gin.HandlerFunc {
 	}
 }
 
-func (s *Server) authMiddleware() gin.HandlerFunc {
-	return func(c *gin.Context) {
-		// Extract API key from Authorization header
-		auth := c.GetHeader("Authorization")
-		if auth == "" {
-			c.JSON(http.StatusUnauthorized, gin.H{
-				"error": map[string]interface{}{
-					"message": "missing authorization header",
-					"type":    "invalid_request_error",
-				},
-			})
-			c.Abort()
-			return
-		}
-
-		// For now, accept any Bearer token as the user ID
-		// In production, you would validate against a database
-		if len(auth) > 7 && auth[:7] == "Bearer " {
-			userID := auth[7:]
-			c.Set("user_id", userID)
-		} else {
-			c.Set("user_id", auth)
-		}
-
-		c.Next()
+// clientID is the authenticated client's ID, set by auth.Middleware. It is the key for rate
+// limits, budgets, analytics and metric labels; the raw API key never reaches those.
+func clientID(c *gin.Context) string {
+	if cl, ok := auth.FromContext(c); ok {
+		return cl.ID
 	}
+	return ""
 }
 
 // GetProxy returns the proxy for testing

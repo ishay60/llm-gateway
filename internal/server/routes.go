@@ -77,8 +77,7 @@ func (s *Server) handleChatCompletions(c *gin.Context) {
 		return
 	}
 
-	userID, _ := c.Get("user_id")
-	userIDStr, _ := userID.(string)
+	userIDStr := clientID(c)
 
 	// Convert to provider request
 	providerReq := &providers.ChatCompletionRequest{
@@ -204,8 +203,7 @@ func (s *Server) handleGetUsage(c *gin.Context) {
 }
 
 func (s *Server) handleGetCosts(c *gin.Context) {
-	userID, _ := c.Get("user_id")
-	userIDStr, _ := userID.(string)
+	userIDStr := clientID(c)
 
 	costTracker := s.tracker.GetCostTracker()
 	breakdown := costTracker.GetCostBreakdown(userIDStr)
@@ -228,8 +226,7 @@ func (s *Server) handleGetRequests(c *gin.Context) {
 		}
 	}
 
-	userID, _ := c.Get("user_id")
-	userIDStr, _ := userID.(string)
+	userIDStr := clientID(c)
 
 	opts := analytics.QueryOptions{
 		UserID: userIDStr,
@@ -305,8 +302,7 @@ func (s *Server) handleProviderHealth(c *gin.Context) {
 }
 
 func (s *Server) handleGetLimits(c *gin.Context) {
-	userID, _ := c.Get("user_id")
-	userIDStr, _ := userID.(string)
+	userIDStr := clientID(c)
 
 	stats := s.rateLimiter.GetStats(userIDStr)
 
@@ -316,33 +312,6 @@ func (s *Server) handleGetLimits(c *gin.Context) {
 		"tokens_remaining":    stats.TokensRemaining,
 		"requests_per_minute": s.cfg.RateLimit.RequestsPerMinute,
 		"tokens_per_minute":   s.cfg.RateLimit.TokensPerMinute,
-	})
-}
-
-func (s *Server) handleUpdateLimits(c *gin.Context) {
-	var req struct {
-		RequestsPerMinute int `json:"requests_per_minute"`
-		TokensPerMinute   int `json:"tokens_per_minute"`
-	}
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": map[string]interface{}{
-				"message": err.Error(),
-				"type":    "invalid_request_error",
-			},
-		})
-		return
-	}
-
-	userID, _ := c.Get("user_id")
-	userIDStr, _ := userID.(string)
-
-	s.rateLimiter.SetLimit(userIDStr, req.RequestsPerMinute, req.TokensPerMinute)
-
-	c.JSON(http.StatusOK, gin.H{
-		"status":  "updated",
-		"user_id": userIDStr,
 	})
 }
 
@@ -395,39 +364,10 @@ func (s *Server) handleCacheClear(c *gin.Context) {
 }
 
 func (s *Server) handleGetBudget(c *gin.Context) {
-	userID, _ := c.Get("user_id")
-	userIDStr, _ := userID.(string)
+	userIDStr := clientID(c)
 
 	costTracker := s.tracker.GetCostTracker()
 	breakdown := costTracker.GetCostBreakdown(userIDStr)
 
 	c.JSON(http.StatusOK, breakdown)
-}
-
-func (s *Server) handleUpdateBudget(c *gin.Context) {
-	var req struct {
-		Limit float64 `json:"limit" binding:"required"`
-	}
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": map[string]interface{}{
-				"message": err.Error(),
-				"type":    "invalid_request_error",
-			},
-		})
-		return
-	}
-
-	userID, _ := c.Get("user_id")
-	userIDStr, _ := userID.(string)
-
-	costTracker := s.tracker.GetCostTracker()
-	costTracker.SetLimit(userIDStr, req.Limit)
-
-	c.JSON(http.StatusOK, gin.H{
-		"status":  "updated",
-		"user_id": userIDStr,
-		"limit":   req.Limit,
-	})
 }

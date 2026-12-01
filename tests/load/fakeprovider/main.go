@@ -21,16 +21,16 @@ import (
 )
 
 var (
-	addr        = flag.String("addr", "127.0.0.1:8099", "listen address")
-	latency     = flag.Duration("latency", 300*time.Millisecond, "base latency before the first byte")
-	jitter      = flag.Duration("jitter", 200*time.Millisecond, "uniform random extra latency [0, jitter)")
-	p429        = flag.Float64("p429", 0, "probability of answering 429 with Retry-After: 1")
-	p5xx        = flag.Float64("p5xx", 0, "probability of answering 503")
-	pHang       = flag.Float64("phang", 0, "probability of never answering (until the client gives up)")
-	chunks      = flag.Int("chunks", 20, "number of SSE content chunks for stream=true")
-	chunkDelay  = flag.Duration("chunk-delay", 50*time.Millisecond, "delay between SSE chunks")
-	promptToks  = flag.Int("prompt-tokens", 50, "prompt_tokens reported in usage")
-	outputToks  = flag.Int("completion-tokens", 100, "completion_tokens reported in usage")
+	addr         = flag.String("addr", "127.0.0.1:8099", "listen address")
+	latency      = flag.Duration("latency", 300*time.Millisecond, "base latency before the first byte")
+	jitter       = flag.Duration("jitter", 200*time.Millisecond, "uniform random extra latency [0, jitter)")
+	p429         = flag.Float64("p429", 0, "probability of answering 429 with Retry-After: 1")
+	p5xx         = flag.Float64("p5xx", 0, "probability of answering 503")
+	pHang        = flag.Float64("phang", 0, "probability of never answering (until the client gives up)")
+	chunks       = flag.Int("chunks", 20, "number of SSE content chunks for stream=true")
+	chunkDelay   = flag.Duration("chunk-delay", 50*time.Millisecond, "delay between SSE chunks")
+	promptToks   = flag.Int("prompt-tokens", 50, "prompt_tokens reported in usage")
+	outputToks   = flag.Int("completion-tokens", 100, "completion_tokens reported in usage")
 	requestsSeen atomic.Int64
 )
 

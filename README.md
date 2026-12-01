@@ -10,11 +10,11 @@ A production-grade LLM API gateway that provides caching, rate limiting, fallbac
 - **Reliability** - Fallback routing between providers, retries with exponential backoff, circuit breaker, per-provider timeouts
 - **Cost control** - Token counting with tiktoken, cost tracking, rate limiting, budget limits with an at-risk threshold
 - **Caching** - Response cache in Redis
+- **Gateway keys** - Each caller gets its own key, stored only as a SHA-256 digest in config. Unknown or missing keys get 401. Rate limits, budgets, logs and metrics see the client ID, never the key
 - **Operations** - Prometheus metrics, a Grafana dashboard, health endpoints, usage analytics
 
 ### Not implemented yet
 
-- **Gateway key validation** - The `Authorization: Bearer` value is used as the user ID for rate limits and budgets. It is not checked against anything, so put an authenticating proxy in front before exposing the gateway.
 - **Load balancing across API keys** - Each provider takes a single key.
 - **Published load-test results** - k6 scripts are in `tests/load/k6`; no measured numbers yet.
 
@@ -34,7 +34,11 @@ cd llm-gateway
 
 # Copy config and set API keys
 cp config.example.yaml config.yaml
-# Edit config.yaml with your API keys
+# Edit config.yaml with your provider API keys
+
+# Create a gateway key for each client and add its digest under clients: (the gateway won't start without one)
+KEY=$(openssl rand -hex 32); echo "key: $KEY"
+printf %s "$KEY" | shasum -a 256
 
 # Build and run
 make build
@@ -157,10 +161,12 @@ response = client.chat.completions.create(
 | `/gateway/v1/usage/costs` | GET | Cost breakdown |
 | `/gateway/v1/requests` | GET | Request history |
 | `/gateway/v1/providers` | GET | List providers |
-| `/gateway/v1/limits` | GET/PUT | Rate limits |
+| `/gateway/v1/limits` | GET | Rate limits |
 | `/gateway/v1/cache/stats` | GET | Cache statistics |
 | `/gateway/v1/cache/clear` | POST | Clear cache |
-| `/gateway/v1/budget` | GET/PUT | Budget management |
+| `/gateway/v1/budget` | GET | Budget |
+
+Every `/v1` and `/gateway/v1` endpoint needs `Authorization: Bearer <gateway key>`. Limits and budgets are set in config, not over HTTP, so a client cannot raise its own.
 
 ## Configuration
 
