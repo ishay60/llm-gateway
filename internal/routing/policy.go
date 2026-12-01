@@ -89,7 +89,8 @@ type Executor struct {
 	// TotalTimeout caps wall time per request (the caller's ctx may be shorter).
 	TotalTimeout time.Duration
 
-	sleep func(ctx context.Context, d time.Duration) error // injectable for tests
+	// TODO(ishay): when Execute sleeps between retries, add an injectable
+	// sleep func(ctx context.Context, d time.Duration) error field here for tests.
 }
 
 // NewExecutor wires the executor. TODO(ishay): read policies from config.
