@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/ishay60/llm-gateway/internal/auth"
 	"github.com/ishay60/llm-gateway/internal/config"
 	"github.com/ishay60/llm-gateway/internal/server"
 )
@@ -86,6 +87,34 @@ func TestChatCompletionsInvalidRequest(t *testing.T) {
 	srv.GetRouter().ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestUnknownOrMissingKeyIs401(t *testing.T) {
+	srv := setupTestServer(t)
+
+	for _, authz := range []string{"", "Bearer not-a-configured-key", "test-api-key"} {
+		w := httptest.NewRecorder()
+		req, _ := http.NewRequest("GET", "/v1/models", nil)
+		if authz != "" {
+			req.Header.Set("Authorization", authz)
+		}
+		srv.GetRouter().ServeHTTP(w, req)
+		assert.Equal(t, http.StatusUnauthorized, w.Code, "Authorization: %q", authz)
+	}
+}
+
+func TestGetLimitsWithRateLimitingDisabled(t *testing.T) {
+	cfg := testConfig()
+	cfg.RateLimit.Enabled = false
+	srv := newTestServer(t, cfg)
+
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("GET", "/gateway/v1/limits", nil)
+	req.Header.Set("Authorization", "Bearer test-api-key")
+	srv.GetRouter().ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.JSONEq(t, `{"enabled":false,"user_id":"test-client"}`, w.Body.String())
 }
 
 func TestListModels(t *testing.T) {
@@ -178,7 +207,17 @@ func TestListProviders(t *testing.T) {
 }
 
 func setupTestServer(t *testing.T) *server.Server {
-	cfg := &config.Config{
+	return newTestServer(t, testConfig())
+}
+
+func newTestServer(t *testing.T, cfg *config.Config) *server.Server {
+	srv, err := server.New(cfg, nil)
+	require.NoError(t, err)
+	return srv
+}
+
+func testConfig() *config.Config {
+	return &config.Config{
 		Server: config.ServerConfig{
 			Port:            8080,
 			ReadTimeout:     30 * time.Second,
@@ -221,10 +260,8 @@ func setupTestServer(t *testing.T) *server.Server {
 			DefaultLimit: 100.0,
 			AlertAt:      0.8,
 		},
+		Clients: []auth.KeyEntry{
+			{KeySHA256: auth.HashKey("test-api-key"), Client: auth.Client{ID: "test-client"}},
+		},
 	}
-
-	srv, err := server.New(cfg, nil)
-	require.NoError(t, err)
-
-	return srv
 }

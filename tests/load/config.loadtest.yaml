@@ -1,0 +1,67 @@
+# Gateway config for load tests. Upstream is tests/load/fakeprovider on localhost.
+# NO REAL PROVIDER may appear here. tests/load/run.sh refuses to start if it finds one.
+#
+# Notes from reading the code:
+# - providers are only registered when api_key is non-empty, so a dummy key is required.
+# - OPENAI_API_KEY in the environment overrides api_key (config.bindEnvVars); run.sh unsets it
+#   so a real key is never sent to the fake.
+# - anthropic/cohere are disabled: AnthropicProvider.Health sends a real /messages request.
+# - model names must not contain dots (viper splits keys on "."; see internal/config/model_keys_test.go).
+
+server:
+  port: 8080
+  read_timeout: 30s
+  write_timeout: 120s
+  shutdown_timeout: 10s
+
+providers:
+  openai:
+    enabled: true
+    api_key: "fake-not-a-real-key"
+    base_url: "http://127.0.0.1:8099/v1"
+    timeout: 30s
+  anthropic:
+    enabled: false
+  cohere:
+    enabled: false
+
+routing:
+  default_provider: openai
+  models:
+    gpt-4o-mini:
+      provider: openai
+      fallback: []          # TODO(step 5): add a second OpenAI-compatible fake as fallback target
+      max_tokens: 16384
+      cost_per_1k_input: 0.00015   # placeholder prices for cost-per-client panels, not real pricing
+      cost_per_1k_output: 0.0006
+
+rate_limit:
+  enabled: false            # baseline run: measure the gateway itself first; enable per scenario
+  requests_per_minute: 600000
+  tokens_per_minute: 100000000
+  burst_size: 1000
+
+cache:
+  enabled: false            # summary-engine prompts are unique, so the cache is not on its hot path
+  ttl: 1h
+  redis:
+    address: "localhost:6379"
+
+metrics:
+  enabled: true
+  path: "/metrics"
+
+logging:
+  level: "warn"             # per-request Info logs are themselves a load factor; measure both
+  format: "json"
+
+budget:
+  enabled: true
+  default_limit: 1000000.0
+  alert_at: 0.8
+
+# k6 sends "Bearer loadtest-client-a" (API_KEY default in k6/gateway_capacity.js).
+# This key is public and only for the local fake upstream; never reuse it elsewhere.
+clients:
+  - id: "loadtest"
+    key_sha256: "305cf97e853af99b57993ede04a1216e99b93386205a25a82232d9d87a369790"
